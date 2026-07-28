@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>半导体二十年：双轨周期 · 交互研究版</title>
+<meta name="description" content="AI 上行是 2016–18 存储超级周期的重演吗？——重演的是机制，不是形态：本轮是史无前例的双轨周期。">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Era progress rail -->
+<nav id="era-rail" aria-label="章节导航">
+  <div class="rail-year" id="rail-year">§0</div>
+  <div class="rail-track" id="rail-track"></div>
+</nav>
+
+<!-- ═══ 封面 · 四态引擎（A 晶圆递归 / B 封装爆炸图 / C 工程蓝图） ═══ -->
+<header id="cover">
+  <canvas id="cover-canvas"></canvas>
+  <canvas id="cover-canvas-x" style="display:none"></canvas>
+  <canvas id="cover-canvas-w" style="display:none"></canvas>
+  <div class="cover-inner">
+    <p class="cover-kicker">半导体行业周期深度研究 · 数据截至 2026-07-21</p>
+    <h1 class="cover-title">机制重演，<br><span class="cover-num">形态无双</span></h1>
+    <p class="cover-sub">AI 上行是 2016–18 存储超级周期的重演吗？——本轮是史无前例的双轨周期</p>
+    <p class="cover-lede">短答案：同与不同同时成立，证据冲突（confidence = conflicted）。重演的机制是"存储合约价 +
+      三寡头供给纪律"，但 2016–18 是全行业同步复苏的均匀周期，本轮是 AI/HBM 紧缺与模拟/车用/消费疲软并存的双轨结构。
+      锚定 Texas Instruments（TXN）的意义正在于此：把存储价格周期与广谱库存周期拆开，防止用存储的狂热外推全行业。</p>
+    <div class="cover-chips">
+      <button class="chip" data-goto="#sec-exec">核心结论</button>
+      <button class="chip" data-goto="#sec-snapshot">当前快照</button>
+      <button class="chip" data-goto="#sec-txn">锚定长序列</button>
+      <button class="chip" data-goto="#sec-analogs">类比窗口</button>
+      <button class="chip" data-goto="#sec-verdict">裁决</button>
+      <button class="chip" data-goto="#sec-appendix">局限与缺口</button>
+    </div>
+    <p class="cover-anchor">证据分级：公司一手 &gt; 交叉验证 &gt; 媒体转述 &gt; 衍生[标注] · 无评级、无目标价、不构成投资建议</p>
+    <div class="cover-mode" id="cover-mode" aria-label="封面形态切换">
+      <button data-mode="rec" class="on">A · 晶圆递归</button>
+      <button data-mode="x">B · 封装爆炸图</button>
+      <button data-mode="w">C · 工程蓝图</button>
+    </div>
+    <div class="scroll-hint"><span></span>SCROLL</div>
+  </div>
+</header>
+
+<main>
+
+<!-- ═══ §0 核心结论 ═══ -->
+<section id="sec-exec" class="band" data-win="exec">
+  <div class="prose">
+    <p class="sec-no">§0 · 核心结论 KEY FINDINGS</p>
+    <h2>同与不同同时成立：重演的是"存储价格 + 供给纪律"的机制，不是 2016–18 的形态</h2>
+    <p class="dek">存储/HBM 轨已确认 <b>re_expansion</b>（非 tentative：价格、利润、产能、行业预测四个独立族共振）；
+      TXN 锚定的模拟/工业轨仅为 tentative <b>early_recovery</b>——两案并列，证据冲突。</p>
+    <p><b>Same case（同）。</b>本轮与 2016–18 的 forcing variable 相同——存储合约价是周期的第一推动者，三寡头供给纪律
+      （减产 → 长约锁货 → capex 再启动）放大上行斜率，WSTS 预测上修轨迹方向一致<button class="src" data-k="K1">◆</button>。</p>
+    <p><b>Different case（不同）。</b>2016–18 是全行业同步触底、同步复苏的均匀周期（2017 年非存储产品亦双位数增长<button class="src" data-k="K27">◆</button>）；
+      本轮是 AI/HBM 紧缺与模拟/车用/消费疲软并存的结构性分化——WSTS 2026 春测：存储 +约 250% vs 模拟 +10%<button class="src" data-k="K1">◆</button>。
+      单季合约价 +90~95% 的量级在 2016–18（最强季约 +30%）与 2020–21 均无先例<button class="src" data-k="K11">◆</button>。
+      "单极需求拉动 + 其余疲软"的结构更像 1999–2000，但该窗口当时信息集不可重建，不能作为正式类比。</p>
+    <p><b>当前阶段（两案并列）。</b>same_case = <code class="chain">re_expansion</code>（存储/HBM 轨，晚期特征累积但无 falsifier 触发）；
+      different_case = <code class="chain">early_recovery</code>（模拟/工业轨，tentative 偏弱——营收与 GM 两族共振，但库存天数 211 天仍高、工业营收远低于 2022 峰值）。</p>
+    <p><b>映射含义。</b>用 2016–18 做类比时，只能类比"存储子行业"，不能类比"全行业"。最接近的历史类比是 2016–18 存储超级周期，
+      但本轮没有真正的先例——斜率史无前例，结构分化，且叠加出口管制 regime。</p>
+  </div>
+  <div class="wide"><div class="metric-strip" id="metric-strip"></div></div>
+  <div class="wide xl"><div id="fig-hero-timeline" class="chart-frame"></div></div>
+  <div class="prose">
+    <h3 class="sub-h">读图前 60 秒：三个概念</h3>
+  </div>
+  <div class="wide xl">
+    <div class="term-mag">
+      <article class="term" tabindex="0">
+        <h3 class="t-abbr">双轨周期</h3>
+        <p class="t-full">Dual-track cycle</p>
+        <p class="t-gist">存储/HBM 与模拟/消费走出分裂的两条周期轨道——本轮与历史上"全行业同步"最核心的形态差异。</p>
+        <div class="t-more"><p>2022–23 全行业出清未完成时，AI 于 2023-05 结构性点火（NVIDIA 指引爆发），存储与先进逻辑被单极需求抽走产能，
+          模拟/车用/消费仍在去库存。两条轨道各有各的阶段判定：存储轨 re_expansion，模拟轨 tentative early_recovery。
+          分化起点见 §5 的 2022–23 窗口。</p></div>
+        <p class="t-hint">悬停查看完整定义</p>
+      </article>
+      <article class="term" tabindex="0">
+        <h3 class="t-abbr">Forcing variable</h3>
+        <p class="t-full">第一推动变量</p>
+        <p class="t-gist">周期链条上最先动、并驱动其余变量的那个变量——本轮与 2016–18 同为存储合约价。</p>
+        <div class="t-more"><p>2016-09/10 合约价率先跳升 +20%，随后 GM 与营收两族确认复苏；本轮 2026Q1 DRAM 合约价 +90~95% 创纪录（TrendForce 合约价口径，现货刻意未用）。
+          WSTS 预测上修曲线（$760.7B → $1.51T）本身是 forcing 强度的当时证据。价格先行只是前奏，复苏确认落在 GM + 营收广度两个驱动族上。</p></div>
+        <p class="t-hint">悬停查看完整定义</p>
+      </article>
+      <article class="term" tabindex="0">
+        <h3 class="t-abbr">阶段分类法</h3>
+        <p class="t-full">Stage taxonomy · 五档</p>
+        <p class="t-gist">profit_pressure → clearing → bottom_observation → early_recovery → re_expansion，逐级需要更多独立族共振。</p>
+        <div class="t-more"><p>框架纪律：单族信号只能到 bottom_observation；early_recovery 需要两个独立族共振；re_expansion 需要价格、利润、产能、行业预测四族。
+          触发任何一条证伪条件，对应轨道的阶段判断回退一档。tentative = 证据不足时的保留标注；conflicted = 两轨结论不同。</p></div>
+        <p class="t-hint">悬停查看完整定义</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ §1 当前快照 ═══ -->
+<section id="sec-snapshot" class="band" data-win="snapshot">
+  <div class="prose">
+    <p class="sec-no">§1 · 当前快照 THE SNAPSHOT</p>
+    <h2>合约价单季 +90% 创纪录后开始减速；TXN 两族共振但深度不足</h2>
+    <p class="dek">三条信号已确认、两条在路上——消费需求破坏是真实存在的反向证据。</p>
+    <p><b>Forcing variable（存储合约价，TrendForce 合约价口径）。</b>2026Q1 实际 DRAM +90~95% QoQ（创纪录）、NAND 约 +60%<button class="src" data-k="K11">◆</button>；
+      2026Q2 预测 +58~63% / +70~75%；2026Q3 预测收窄至 +13~18% / +10~15%（2026-07-03 发布）<button class="src" data-k="K10">◆</button>。
+      涨幅减速 ≠ 下跌，但斜率峰值大概率已过。</p>
+    <p><b>行业族（单一 WSTS 口径）。</b>2026-04 月度销售 $110.5B（3mma），同比 +93.9%，环比连续 14 个月增长<button class="src" data-k="K3">◆</button>；
+      WSTS 2026 年预测从 2025-06 的 $760.7B（+8.5%）连续上修至 2026-06 的 $1.51T（+90%）<button class="src" data-k="K1">◆</button>——
+      预测上修曲线本身是 forcing variable 强度的强证据。2026 年 1–5 月实际 $544.2B（上年同期 $282.1B，部分年度口径，不与全年同比混用）<button class="src" data-k="K2">◆</button>。</p>
+    <p><b>锚定公司确认族（TXN）。</b>2026Q1 营收 $4,825M（+19% YoY，连续 4 季同比正增长且加速）、GM 58.0%（环比 +210bp）、
+      库存天数 211.5 天（自 244 天峰值回落）<button class="src" data-k="K5">◆</button><button class="src" data-k="K7">◆</button>。
+      营收 + 利润率两个独立族共振 → early_recovery；但 GM 仍远低于 2022Q1 的 70.2%，库存绝对水位仍为 20 年最高区，复苏深度不足 → tentative。</p>
+    <p><b>分化证据。</b>SK hynix 2026Q1 营业利润率 72%（纪录）<button class="src" data-k="K8">◆</button>、Samsung DS 利润率 &gt;70%<button class="src" data-k="K9">◆</button>、
+      Micron GM 75%（公司纪录），对照 TXN 工业营收仍 "well below prior 2022 peaks"<button class="src" data-k="K5">◆</button>。
+      消费端：2026 笔记本出货预估 -13.6%、智能手机 -17%（Goldman 口径）、NVIDIA 因 GDDR7 紧张削减游戏 GPU 产量 30–40%——存储涨价正在挤压非 AI 需求。</p>
+    <p><b>政策轨。</b>2026-01-16 BIS 新规生效，H200 级芯片对华出口改逐案审查（+25% 关税）<button class="src" data-k="K12">◆</button>；
+      截至 2026-03 中国客户 H200 订单 &gt;40 万颗但零收入确认——政策处于"松而未通"的中间态。</p>
+  </div>
+  <div class="wide xl" id="signal-table-wrap">
+    <div class="chart-frame">
+      <p class="chart-title">七条监测信号：无一条触发证伪，但晚期特征持续累积</p>
+      <p class="chart-sub">价格/利润率/库存/营收/产能/渠道/政策七族 · 值均来自 2026 年当时发布 · Asof 逐条标注 · 点击行查看证伪条件</p>
+      <div id="signal-table"></div>
+      <p class="chart-src">Source · TrendForce（K10/K11）· TI Q1'26（K5）· SIA/WSTS（K3）· SK hynix/Samsung（K8/K9）· BIS（K12）</p>
+    </div>
+  </div>
+  <div class="prose">
+    <div class="note-box">
+      <p><b>读图前 60 秒：本轮周期的三块拼图（背景科普，非证据）。</b>存储（DRAM/NAND/HBM，三星/SK hynix/美光三寡头，价格弹性最大）→
+        逻辑与代工（AI 加速器，台积电/英伟达链）→ 模拟/MCU/功率（TXN 锚定，终端为工业/车用/消费，弹性小但广度最大）。
+        AI 需求从存储与先进逻辑抽走产能，挤压成熟制程与消费端——三条链的周期位置可以也正在进行分裂。</p>
+    </div>
+    <blockquote class="quote-card">
+      <p class="q-text">Favorable pricing conditions will continue for both DRAM and NAND flash.</p>
+      <p class="q-who">— <b>SK hynix 1Q26 财报新闻稿</b>（电话会补充：近期现货价疲软 "looks temporary"），2026-04-23</p>
+      <div class="q-why"><span class="q-lab">背景</span>SK hynix 当季营业利润率 72% 创公司纪录，HBM 约 90% 供 NVIDIA 单一平台。
+        <span class="q-lab why">为何重要</span>原厂对价格持续性的当时表态，与"现货疲软"的自我保留并列——晚期特征的第一条裂痕。
+        <span class="q-src">K8</span></div>
+    </blockquote>
+    <blockquote class="quote-card">
+      <p class="q-text">Revenue increased 9% sequentially and 19% from the same quarter a year ago, with growth led by industrial and data center.</p>
+      <p class="q-who">— <b>Haviv Ilan，TI CEO</b>（Q1'26 财报），2026-04-22</p>
+      <div class="q-why"><span class="q-lab">背景</span>TXN 营收连续 4 季同比正增长且加速，工业增长被管理层描述为 "broad-based"。
+        <span class="q-lab why">为何重要</span>模拟/工业轨 early_recovery 的营收族确认——但管理层同时自我定调本轮复苏 "less pronounced and more shallow"。
+        <span class="q-src">K5</span></div>
+    </blockquote>
+  </div>
+</section>
+
+<!-- ═══ §2 阶段判定 ═══ -->
+<section id="sec-stage" class="band" data-win="stage">
+  <div class="prose">
+    <p class="sec-no">§2 · 阶段判定 THE STAGE CALL</p>
+    <h2>一轨 re_expansion（四族共振），一轨 tentative early_recovery（两族）</h2>
+    <p class="dek">按框架纪律：单族信号只能到 bottom_observation——两轨均非单族越级，但两轨结论不同，confidence = conflicted。</p>
+    <p><b>存储/HBM 轨 = re_expansion（非 tentative）。</b>价格族（合约价连续 5+ 季大涨，Q1'26 创纪录 +90~95%）、利润族
+      （SK hynix 72%、Samsung DS &gt;70%、Micron 75%，均为公司历史纪录）、产能族（三大厂 capex 全面重启，LTA 长约锁货至 2027+）、
+      行业族（WSTS 2026 预测一年内从 +8.5% 上修至 +90%）四个独立族共振。</p>
+    <p><b>模拟/工业轨（TXN 锚定）= early_recovery（tentative）。</b>营收族（连续 4 季同比正增长且加速：+10% → +16% → +14% → +19%）
+      + 利润率族（GM 环比 +210bp 至 58.0%，营业利润率 33.3% → 37%）两族共振；但库存天数 211 天仍为 20 年最高区、
+      工业营收远低于 2022 峰值、2025Q4 曾出现 -7% QoQ 反复——tentative 保留。</p>
+  </div>
+  <div class="wide"><div id="stage-strips"></div></div>
+  <div class="prose">
+    <div class="note-box">
+      <p><b>两轨并列读法。</b>上：存储/HBM 轨（四族共振 → re_expansion，非 tentative）。下：TXN 锚定的模拟/工业轨
+        （营收 + 利润率两族共振 → early_recovery，但库存高企、深度不足 → tentative）。
+        两轨分裂本身就是本轮与 2016–18 全行业同步复苏的核心差异。消费（PC/手机）轨 = profit_pressure（出货下修 + 存储 BOM 成本挤压并存，
+        与存储轨互为因果）；车用/分立轨 = bottom_observation（tentative：Wolfspeed 重整、WSTS 2025 分立器件负增长，
+        与"车用去库存结束"的单一口径冲突）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ §3 锚定长序列 ═══ -->
+<section id="sec-txn" class="band" data-win="txn">
+  <div class="prose">
+    <p class="sec-no">§3 · 锚定长序列 THE ANCHOR SERIES</p>
+    <h2>TXN 的 GM 与库存天数，把 2008、2016、2019、2023 四个底部刻画为同一纪律</h2>
+    <p class="dek">GM 与营收同季见底、库存天数滞后 1–3 个季度见顶的形态在四个窗口重复出现；
+      2026Q1 的读数组合（GM 58% + 库存 211 天）对应"复苏已确认、深度仍不足"。</p>
+    <p>2009Q1 GM 38.6% 为 20 年最低，与营收同季见底；2016Q1 库存天数 139.7 天见顶领先复苏。
+      2024Q4 库存天数 244 天为 20 年最高——本轮模拟轨出清远深于 2015–16 浅周期<button class="src" data-k="K7">◆</button>。
+      2022–23 窗口 TXN 逆周期主动建库存（DIO 157 → 207 → 219 天），用资产负债表换产能与份额——
+      当前 211.5 天的高水位部分是策略性备库，不是纯需求信号。</p>
+    <p><b>缺口纪律。</b>2006Q1–2008Q1 为 XBRL 强制申报前空白（2009 年中起），2026Q2 财报截至 2026-07-21 未发布
+      （定于 2026-07-22 盘后）——图表一律以 null 呈现，不插值、不回填。</p>
+  </div>
+  <div class="wide xl"><div id="fig-txn-gm" class="chart-frame"></div></div>
+  <div class="wide xl"><div id="fig-txn-resonance" class="chart-frame"></div></div>
+  <div class="wide">
+    <div class="chart-frame">
+      <p class="chart-title">TXN 最近 9 个季度：营收连续回升、GM 企稳 58%、capex 周期收尾</p>
+      <p class="chart-sub">GAAP · 库存天数为衍生值（期末库存/季度 COGS × 91.25） · 2026Q1 为最新已发布季度</p>
+      <table class="dt" id="txn-recent-table">
+        <thead><tr><th>季度</th><th>营收 (USD mn)</th><th>GM (%)</th><th>库存天数 (天)</th><th>capex (USD mn)</th></tr></thead>
+        <tbody>
+          <tr><td>2024Q1</td><td class="num">3,661</td><td class="num">57.2</td><td class="num">237.9</td><td class="num">1,248</td></tr>
+          <tr><td>2024Q2</td><td class="num">3,822</td><td class="num">57.9</td><td class="num">232.6</td><td class="num">1,064</td></tr>
+          <tr><td>2024Q3</td><td class="num">4,151</td><td class="num">59.6</td><td class="num">233.8</td><td class="num">1,316</td></tr>
+          <tr><td>2024Q4</td><td class="num">4,007</td><td class="num">57.8</td><td class="num">244.0</td><td class="num">1,192</td></tr>
+          <tr><td>2025Q1</td><td class="num">4,069</td><td class="num">56.8</td><td class="num">243.6</td><td class="num">1,123</td></tr>
+          <tr><td>2025Q2</td><td class="num">4,448</td><td class="num">57.9</td><td class="num">234.4</td><td class="num">1,305</td></tr>
+          <tr><td>2025Q3</td><td class="num">4,742</td><td class="num">57.4</td><td class="num">218.2</td><td class="num">1,197</td></tr>
+          <tr><td>2025Q4</td><td class="num">4,423</td><td class="num">55.9</td><td class="num">224.7</td><td class="num">925</td></tr>
+          <tr class="hl"><td>2026Q1</td><td class="num">4,825</td><td class="num">58.0</td><td class="num">211.5</td><td class="num">676</td></tr>
+        </tbody>
+      </table>
+      <p class="chart-src">Source · SEC EDGAR XBRL companyconcept（K7，CIK 0000097476，拉取 2026-07-21）</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ §4 行业口径 ═══ -->
+<section id="sec-wsts" class="band" data-win="wsts">
+  <div class="prose">
+    <p class="sec-no">§4 · 行业口径 THE INDUSTRY TAPE</p>
+    <h2>WSTS 预测一年内从 +8.5% 上修至 +90%：上修曲线本身就是当时证据</h2>
+    <p class="dek">2026-04 月度销售同比 +93.9%、预测连续四期上修——行业族的扩张信号强度超过 2010 与 2017，
+      但全部来自存储单一板块。</p>
+    <p>2026 年 1–5 月实际 $544.2B（上年同期 $282.1B）：部分年度口径，与全年同比不可比，单独标注展示<button class="src" data-k="K2">◆</button>。
+      行业序列固定 WSTS/Blue Book 单一口径；SIA 3MMA 新闻稿数字仅交叉验证，未混入（2025：791.7 vs 795.6，系统性小差）。
+      WSTS 会回溯修订（2024 初值 627.6 → 修订 630.5）：阶段判断以当时可知初值为准。</p>
+    <blockquote class="quote-card">
+      <p class="q-text">Global semiconductor sales increased on a month-to-month basis for the 14th consecutive month in April…
+        projected to hit $1.5 trillion in sales in 2026 – reaching that milestone earlier than previously expected –
+        fueled by increasing demand for AI infrastructure and accelerated computing platforms.</p>
+      <p class="q-who">— <b>John Neuffer，SIA CEO</b>，2026-06-05</p>
+      <div class="q-why"><span class="q-lab">背景</span>SIA 月度发布背书 WSTS 春测：$1.5T 里程碑提前到来。
+        <span class="q-lab why">为何重要</span>行业族是 re_expansion 四族共振的第四族——官方口径确认扩张强度，同时点名单一驱动（AI 基础设施）。
+        <span class="q-src">K3</span></div>
+    </blockquote>
+  </div>
+  <div class="wide xl"><div id="fig-wsts-path" class="chart-frame"></div></div>
+  <div class="wide">
+    <div class="chart-frame">
+      <p class="chart-title">WSTS 全球半导体年度销售额台账（2005–2026*，单一 Blue Book 口径）</p>
+      <p class="chart-sub">* 2026 为 1–5 月部分年度（$544.2B vs 上年同期 $282.1B，+92.9%），与全年同比不可比 · 2026-06 起月度值尚未发布</p>
+      <table class="dt" id="wsts-annual-table">
+        <thead><tr><th>年份</th><th>月数</th><th>全球销售额 (USD bn)</th><th>YoY (%)</th><th>备注</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="chart-src">Source · WSTS Historical Billings Report（K2，Blue Book，数据至 2026-05，拉取 2026-07-21）</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ §5 类比窗口 ═══ -->
+<section id="sec-analogs" class="band" data-win="analogs">
+  <div class="prose">
+    <p class="sec-no">§5 · 类比窗口 THE ANALOGUES</p>
+    <h2>五个选定窗口：每个都教一条纪律，合在一起才构成对本轮的完整映射</h2>
+    <p class="dek">2008–09 教"确认顺序"、2015–16 教"浅深双形态"、2016–18 教"供给纪律放大斜率"、
+      2018–19 教"政策叠加"、2022–23 教"分化起点"——本轮五条全部命中。</p>
+    <p>五个窗口均以当时来源重建（contemporaneous 为主），非事后叙事；原始候选池 9 条，否决 2 条。
+      最接近的历史类比是 2016–18，但本轮没有真正的先例。</p>
+
+    <h3 class="sub-h"><span class="era-tag">选定 · macro_clearing</span>2008–09 金融危机宏观清算：复苏确认落在 GM + 营收广度两族</h3>
+    <p>需求冻结 → 订单悬崖（TXN 订单 -47%）→ 激进清算（裁员、砍 capex、Qimonda/Spansion 破产）→ 价格先稳
+      （DRAM 现货 2008-12 反弹，症状）→ 2009Q2 驱动族确认（SIA 环比 +17%、TXN GM 38.6% → 45.7%）<button class="src" data-k="K17">◆</button><button class="src" data-k="K18">◆</button>。
+      教训：复苏确认落在 GM + 营收广度两个驱动族上，价格反弹只是前奏。TXN 为存活锚定：2008Q4 裁员 12%、主动降库存 $200M，
+      GM 自 38.6%（2009Q1，20 年最低）V 形回升至 52.9%（2009Q4）。</p>
+
+    <h3 class="sub-h"><span class="era-tag">选定 · inventory_cycle</span>2015–16 库存下行：同一窗口两种形态，"双轨"的历史先例</h3>
+    <p>PC/中国/美元三需求冲击 → WSTS 预测从 +3.4% 下修至 -2.4% → 并购潮出清（$103B/$98.5B 创纪录，约为前五年均值 8 倍）→
+      2016H2 合约价率先企稳<button class="src" data-k="K24">◆</button>。对 TXN 是浅周期（GM 不降反升 58.2% → 61.8%，无亏损季），
+      对存储是深价格周期（Micron FY16 净亏 $276M）——浅深双形态并存。</p>
+
+    <h3 class="sub-h"><span class="era-tag">选定 · price_cycle · same case 母本</span>2016–18 存储超级周期上行：价格先行、GM 确认、供给纪律放大斜率</h3>
+    <p>合约价 2016-09/10 率先跳升 +20%（forcing）→ 2016Q4–2017Q1 GM（Micron 环比 +7pp）+ 营收（Micron +23% QoQ、SIA 同比转正）
+      两族确认 early_recovery<button class="src" data-k="K25">◆</button><button class="src" data-k="K26">◆</button> →
+      2017 全行业 +21.6%、存储 +61.5%、非存储亦约 +10%（全行业同步）<button class="src" data-k="K27">◆</button>。
+      原厂供给纪律表态 + 扩产重启（2018 DRAM 产量 +20% 计划）埋下 2018H2 反转伏笔。
+      <b>本轮 same case 的母本</b>——但它是全行业同步复苏，本轮模拟 +10% vs 存储 +250% 的分化在母本中不存在。</p>
+
+    <h3 class="sub-h"><span class="era-tag">选定 · price_cycle + policy_regime</span>2018–19 存储崩盘 + 贸易战：政策叠加改变规则而非价格底</h3>
+    <p>合约价 4Q18 -10% → 1Q19 -30%（最深季）→ 原厂同步减产 + capex 纪律（Micron 砍至 ~$9B、SK hynix wafer starts -15%）→
+      2019Q4 现货反弹、管理层喊底（tentative）→ 1Q20 合约止跌 + SIA 营收转正确认<button class="src" data-k="K28">◆</button><button class="src" data-k="K29">◆</button>。
+      政策叠加（华为实体清单 2019-05，Broadcom 下修 $2B）与本轮出口管制方向相反——当时打掉买家，本轮限制卖家——但机制同为"改变规则而非价格底"。
+      TXN 呈温和库存周期：2019 年营收逐季负增长但 GM 始终 62.6–64.9%，利润压缩远轻于存储（Micron GM 61.0% → 28.6% 腰斩）。</p>
+
+    <h3 class="sub-h"><span class="era-tag">选定 · inventory_cycle + 点火 · 本轮直接前史</span>2022–23 去库存下行 + AI 初现：出清未完成时点火</h3>
+    <p>Micron 砍 WFE ~50%、裁员 10%<button class="src" data-k="K13">◆</button>、三星 2023-04 被迫减产、SK hynix 创纪录亏损 →
+      2023H1 触底信号均为单族（只支持 bottom_observation）→ 2023-05 NVIDIA 指引爆发<button class="src" data-k="K14">◆</button>：
+      <b>全行业尚未完成出清时 AI 结构性点火</b>——这是本轮分化的起点，也是与历史上"全行业同步触底"最关键的形态差异。
+      TXN 逆周期主动建库存：DIO 157 → 207 → 219 天，GM 69.0% → 约 60%，capex 达峰 $5.1B。</p>
+
+    <blockquote class="quote-card">
+      <p class="q-text">The industry is experiencing the most severe imbalance between supply and demand in both DRAM and NAND in the last 13 years.</p>
+      <p class="q-who">— <b>Sanjay Mehrotra，Micron CEO</b>（2022–23 下行最深时的当时措辞，作对照），2022-12-21</p>
+      <div class="q-why"><span class="q-lab">背景</span>同一 speaker 体系在下行最深时使用的"13 年最严重失衡"措辞。
+        <span class="q-lab why">为何重要</span>对照阅读：三年后同一行业站上 +90~95% 的合约价斜率——周期语言在两个极端之间的摆幅，本身就是阶段证据。
+        <span class="q-src">K13</span></div>
+    </blockquote>
+
+    <h3 class="sub-h"><span class="era-tag">否决 ×2</span>证据纪律不允许的类比</h3>
+    <p><b>1999–2000 互联网泡沫过热。</b>结构上"单极需求 + 其余疲软"与本轮最相似，但超出可重建当时信息集范围
+      （本轮检索与量化序列自 2006 起，该窗口无当时来源支撑），证据纪律不允许强行类比——只作观察注脚。</p>
+    <p><b>2011–12 欧债 + 泰国洪水修正。</b>幅度太浅（WSTS 2012 仅 -2.6%）<button class="src" data-k="K23">◆</button>，
+      不构成与本轮上行量级可比的完整周期类比，保留为背景注脚。</p>
+  </div>
+  <div class="wide xl"><div id="fig-analog-matrix" class="chart-frame"></div></div>
+</section>
+
+<!-- ═══ §6 队列台账 ═══ -->
+<section id="sec-cohort" class="band" data-win="cohort">
+  <div class="prose">
+    <p class="sec-no">§6 · 队列台账 THE COHORT LEDGER</p>
+    <h2>每轮周期都有公司死亡——幸存者名单只是台账的一半</h2>
+    <p class="dek">Qimonda、Spansion、Elpida、Chartered、晋华、Wolfspeed 的死亡与被收购是出清机制本身的一部分；
+      本轮 Wolfspeed 重整 + Micron 退出消费存储说明出清仍在以新形式发生。</p>
+    <p>2008–09：破产出清（Qimonda 2009-01、Spansion 2009-03）<button class="src" data-k="K21">◆</button>；
+      2012：Elpida 破产（负债 ¥448B）、Renesas 国家重组<button class="src" data-k="K22">◆</button>；
+      2015–16：并购潮出清（$103B/$98.5B）；2018–19：政策出清（福建晋华实体清单后断供停产）；
+      2023–26：Wolfspeed Chapter 11（债务削减 ~70%）+ 业务线退出（Micron 砍掉消费存储）——出清转向结构性。</p>
+    <div class="note-box">
+      <p><b>幸存者偏差控制。</b>死亡代码（Qimonda、Spansion、Elpida 等）在现代行情系统已不可查；
+        本包按纪律以台账 + 当时新闻/财报档案重建其结局，不编造其价格序列。失败/被收购/退市主体全部入册。</p>
+    </div>
+  </div>
+  <div class="wide xl"><div id="fig-destiny-flow" class="chart-frame"></div></div>
+</section>
+
+<!-- ═══ §7 裁决 ═══ -->
+<section id="sec-verdict" class="band" data-win="verdict">
+  <div class="prose">
+    <p class="sec-no">§7 · 裁决 THE VERDICT</p>
+    <h2>双轨并存，三条证伪开关：涨幅减速与消费破坏是最硬的两条反向证据</h2>
+    <p class="dek">存储轨四族支持再扩张，但 TrendForce 自身序列显示涨幅 +90~95% → +58~63% → +13~18% 连续减速，
+      且需求破坏已从消费端开始。</p>
+    <p><b>支持（存储轨）。</b>合约价创纪录、三强利润率均破纪录、capex 全面重启（SK hynix 2026 capex 显著超 ₩30.2T）、WSTS 连续上修。
+      <b>反对（存储轨，晚期特征，尚未构成 falsifier）。</b>涨幅连续减速；消费需求破坏（笔记本 -13.6%、手机 -17%）；
+      SK hynix 自己承认现货价疲软（虽称 "looks temporary"）；集中度风险——SK hynix HBM 约 90% 供 NVIDIA 单一平台；
+      Morningstar 当时即提示 "not perpetual"，预计 2027 年后价格下跌。</p>
+    <p><b>支持（TXN 轨）。</b>营收连续 4 季加速 + GM 环比 +210bp；车用去库存结束（2025-10 管理层口径）；
+      capex 六年周期收尾（2026 指引 $2–3B，自 $4.6B 峰值回落）。
+      <b>反对（TXN 轨）。</b>库存天数 211.5 天仍为 20 年最高区（公司策略性备库，非纯需求信号）；工业营收仍远低于 2022 峰值；
+      管理层自我定调 "less pronounced and more shallow"——公司自己对复苏斜率的预期低于历史周期。</p>
+    <p><b>证伪开关（框架规则：触发任何一条 → 对应轨道阶段判断回退一档）。</b></p>
+    <ul class="laws">
+      <li>① DRAM 合约价（TrendForce 合约价口径）连续两季 QoQ 下跌 → 存储/HBM 轨阶段回退一档（re_expansion → early_recovery）。</li>
+      <li>② TXN 季度 GM 跌回 55% 以下且营收 YoY 转负 → 模拟/工业轨 early_recovery 证伪，回退至 bottom_observation。</li>
+      <li>③ 存储厂 LTA 长约出现大规模取消/递延且 capex 再度加速（2027 产能增速显著超过需求增速）→ 供给纪律破坏，本轮上行机制证伪。</li>
+    </ul>
+  </div>
+  <div class="wide xl"><div id="fig-verdict-scale" class="chart-frame"></div></div>
+  <div class="wide xl"><div id="fig-causal-horizon" class="chart-frame"></div></div>
+</section>
+
+<!-- ═══ §8 局限与缺口 ═══ -->
+<section id="sec-appendix" class="band" data-win="appendix">
+  <div class="prose">
+    <p class="sec-no">§8 · 附录 LIMITATIONS &amp; GAPS</p>
+    <h2>局限与可见缺口：没有任何缺口被回填或抹平</h2>
+    <p class="dek">TXN 2026Q2 明天盘后发布——本包所有当季读数应在 7-23 后补录实际值。</p>
+    <ul class="laws" id="limitations-list">
+      <li><b>1 · TXN 2006Q1–2008Q1 季度数据空白。</b>XBRL 强制申报自 2009 年中开始，此前 10-Q 无 XBRL 标签；图表以 null 呈现，可从 EDGAR HTML 原文回补（本轮未做）。</li>
+      <li><b>2 · TXN 2026Q2 财报未发布。</b>截至 2026-07-21（定于 2026-07-22 盘后）；本包所有 2026Q2 读数为一致预期或空缺，7-23 后应补录实际值。</li>
+      <li><b>3 · WSTS 2026 年 1–5 月为部分年度</b>（$544.2B vs 上年同期 $282.1B）：与全年同比不可比，单独标注展示，未与全年增速混列；SIA 新闻稿 3MMA 口径与 Blue Book 实际月度口径存在系统性小差，本包固定使用 Blue Book 口径。</li>
+      <li><b>4 · TrendForce 合约价为单一价格口径。</b>现货价刻意未用；Q1'26 涨幅存在 Tom's Hardware（+90~95%）与 smzdm（+93~98%）两个转述版本，本包采用 Tom's 版本并存疑。TrendForce 价格数据与 WSTS 销售额从不混算。</li>
+      <li><b>5 · 估值带缺口（valuation_band_gap）。</b>托管环境 yfinance 不可用，TXN/同业 PE/PB 3Y/5Y/10Y 带未拉取，估值维度仅引用当时第三方观点并标注 tier。</li>
+      <li><b>6 · 部分关键数字为 T2/T3 转述。</b>Micron FQ2'26、TSMC capex 指引、Goldman 预览等未经 IR 原文回核；"full-blown memory supercycle" 引语仅经聚合站转述，<b>未进入 quote_box</b>。</li>
+      <li><b>7 · 2026-05/06 月度 WSTS 值尚未发布</b>；2020 年 COVID 冲击与复苏确认的时间切割只有季度级精度。</li>
+      <li><b>8 · 本报告不构成投资建议。</b>所有阶段判断均为证据驱动的周期复盘，tentative/conflicted 结论已按框架标注。</li>
+    </ul>
+    <div class="note-box">
+      <p><b>复核清单（7-23 后）。</b>① TXN 2026Q2 实际营收/GM/库存天数/capex 指引；② WSTS 2026-05/06 月度值；
+        ③ TrendForce Q4'26 合约价预测是否跌破零轴；④ 存储厂 LTA 履约与 capex 指引变化。
+        任何一条证伪条件触发，对应轨道阶段回退一档。</p>
+    </div>
+  </div>
+  <div class="wide"><div class="metric-strip" id="gap-strip"></div></div>
+  <div class="wide xl">
+    <div class="chart-frame">
+      <p class="chart-title">当时队列台账（2006–2026 各窗口）：出清以破产、并购、易主、国家重组多种形式完成</p>
+      <p class="chart-sub">幸存者偏差控制：失败/被收购/退市主体全部入册 · 来源逐行标注（T1 = 公司/官方一手，T2 = 当时媒体档案）</p>
+      <table class="dt" id="cohort-table">
+        <thead><tr><th>公司</th><th>当时角色</th><th>窗口</th><th>结局</th><th>当时证据来源</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="chart-src">Source · 各窗口研究简报队列台账（2009–2026 当时发布，逐行 tier 见表内）</p>
+    </div>
+    <div class="chart-frame">
+      <p class="chart-title">建模假设：四条保守化处理及其可覆盖方式</p>
+      <p class="chart-sub">所有假设按保守方向处理 · 如持有更强证据可按 how_to_override 修正</p>
+      <table class="dt" id="assumptions-table">
+        <thead><tr><th>假设</th><th>为何保守</th><th>影响</th><th>如何覆盖</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="chart-src">Source · 研究运行假设登记（cycle_report.json · run.assumptions，2026-07-21）</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 来源与方法 ═══ -->
+<footer id="sec-sources">
+  <div class="prose">
+    <p class="sec-no">来源与方法 SOURCES &amp; METHOD</p>
+    <h2>方法、纪律与来源</h2>
+    <div class="note-box">
+      <p><b>证据分级。</b>公司一手（T1）&gt; 行业官方/监管（T1）&gt; 数据库汇编（T2）&gt; 媒体转述（T3）&gt; 衍生[标注]。
+        转述或口径混合的数字绝不进入渲染层；缺口以 null 呈现，不插值、不回填。</p>
+      <p><b>来源四类，逐条带日期。</b><span class="src-cat company">公司披露</span>
+        <span class="src-cat industry">行业官方·监管·数据库</span> <span class="src-cat broker">媒体转述</span>
+        <span class="src-cat kimi">研究汇编</span></p>
+      <p><b>口径纪律。</b>行业数字固定 WSTS/Blue Book 单一口径（SIA 3MMA 仅交叉验证）；价格为 TrendForce 合约价单一口径（现货刻意未用）；
+        两口径从不混算。历史类比只以"最接近的历史类比是 X，但本轮没有真正的先例"的句式呈现，从不画等号。
+        本报告为周期研究复盘，不构成投资建议。</p>
+    </div>
+  </div>
+  <div class="wide xl">
+    <div style="margin-top:26px">
+      <p class="chart-title">锚定来源登记 · K1–K31（冻结）</p>
+      <p class="chart-sub">本报告倚重的每一条数字及其带日期的来源 · 图表 Source 行一律以 Kn 引用 · 点击任意条查看原文链接</p>
+    </div>
+    <div id="source-list"></div>
+  </div>
+  <div class="prose">
+    <p class="colophon">交互研究版 · 编译 2026-07-21 · 锚定 Texas Instruments（TXN, US NASDAQ）· 模式 cycle_reconstruction（standard 档）<br>
+      数据：SEC EDGAR XBRL / WSTS Blue Book / TrendForce 合约价 · 本报告不构成投资建议</p>
+  </div>
+</footer>
+
+</main>
+
+<!-- 持久右栏仪表盘（P14）为后续阶段预留：当前 js/dashboard.js 为空桩，--railw=0 -->
+<aside id="dash-rail" aria-label="周期仪表盘"><canvas id="dash-canvas"></canvas></aside>
+
+<!-- Drill-down card (CHARTS.md P16) -->
+<div id="drill-card" hidden></div>
+
+<script src="vendor/d3.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sources.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/cover.js"></script>
+<script src="js/cover-exploded.js"></script>
+<script src="js/cover-wire.js"></script><!-- 三态切换器：最后加载的封面文件 -->
+<script src="js/dashboard.js"></script>
+<script src="js/charts/fig-hero-timeline.js"></script>
+<script src="js/charts/fig-txn-gm.js"></script>
+<script src="js/charts/fig-txn-resonance.js"></script>
+<script src="js/charts/fig-wsts-path.js"></script>
+<script src="js/charts/fig-analog-matrix.js"></script>
+<script src="js/charts/fig-destiny-flow.js"></script>
+<script src="js/charts/fig-verdict-scale.js"></script>
+<script src="js/charts/fig-causal-horizon.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

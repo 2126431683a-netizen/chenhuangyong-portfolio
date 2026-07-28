@@ -1,0 +1,9 @@
+{
+  "name": "semiconductor-cycle-report-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "半导体行业近 20 年周期研究 · 交互研究站点（Stage 1 地基）",
+  "scripts": {
+    "dev": "node server.mjs"
+  }
+}

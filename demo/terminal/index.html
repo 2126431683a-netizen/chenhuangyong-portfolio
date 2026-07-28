@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TERMINAL LIVE · 全球市场实时监控</title>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg-panel: #10131a;
+    --bg-inset: #0d0f14;
+    --line: #232833;
+    --line-hi: #39414f;
+    --amber: #ffb000;
+    --amber-dim: #8a6410;
+    --txt: #d6dae2;
+    --txt-dim: #7d8492;
+    --txt-faint: #4d5361;
+    --up: #ff4d4f;
+    --up-deep: #5c1216;
+    --down: #26c281;
+    --down-deep: #0c3d2a;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; letter-spacing: 0; }
+  html, body { background: var(--bg); }
+  body {
+    font-family: var(--mono);
+    color: var(--txt);
+    font-size: 12px;
+    line-height: 1.45;
+    padding: 10px 12px 12px;
+  }
+
+  /* ══ HEADER ══ */
+  header {
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--line-hi);
+    padding-bottom: 6px; margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 13px; font-weight: 700; color: var(--amber);
+    font-family: var(--mono);
+  }
+  h1::before { content: "▮ "; color: var(--amber); }
+  .hdr-meta { font-size: 10px; color: var(--txt-dim); margin-left: auto; text-align: right; }
+  .hdr-meta b { color: var(--txt); font-weight: 400; }
+  .blink { animation: blink 1.1s steps(1) infinite; color: var(--amber); }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ══ MARKET CLOCK ══ */
+  .clock {
+    border: 1px solid var(--line); background: var(--bg-inset);
+    padding: 5px 8px 6px; margin-bottom: 8px;
+  }
+  .clock-head {
+    display: flex; justify-content: space-between; gap: 8px;
+    font-size: 10px; color: var(--txt-faint);
+    border-bottom: 1px dashed var(--line);
+    padding-bottom: 3px; margin-bottom: 4px;
+  }
+  .clock-head em { font-style: normal; color: var(--amber-dim); }
+  #clock-now { color: var(--amber); font-variant-numeric: tabular-nums; }
+  .ck-row {
+    display: grid; grid-template-columns: 14px 118px 52px 118px 1fr;
+    gap: 8px; align-items: baseline;
+    padding: 2px 0; font-size: 11px;
+    border-bottom: 1px dotted var(--line);
+  }
+  .ck-row:last-child { border-bottom: none; }
+  .ck-dot { font-size: 11px; }
+  .ck-dot.on { color: var(--amber); text-shadow: 0 0 6px rgba(255,176,0,.55); }
+  .ck-dot.off { color: var(--txt-faint); }
+  .ck-name { color: var(--txt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ck-phase { font-weight: 700; white-space: nowrap; }
+  .ck-phase.open { color: var(--amber); }
+  .ck-phase.lunch { color: var(--txt-dim); }
+  .ck-phase.closed { color: var(--txt-faint); }
+  .ck-hours { color: var(--txt-faint); font-size: 10px; white-space: nowrap; overflow: hidden; }
+  .ck-cd {
+    text-align: right; font-size: 10px; color: var(--txt-dim);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .ck-cd b { color: var(--txt); font-weight: 400; }
+
+  /* ══ TICKER TAPE ══ */
+  .tape {
+    overflow: hidden; white-space: nowrap;
+    border: 1px solid var(--line); background: var(--bg-inset);
+    margin-bottom: 8px; padding: 3px 0;
+    font-size: 10px;
+  }
+  .tape-inner { display: inline-block; animation: tape 40s linear infinite; }
+  .tape span { margin: 0 14px; color: var(--txt-dim); }
+  .tape b { font-weight: 400; }
+  @keyframes tape { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ══ MAIN GRID: 1col <560px / 2col 560-899px / 3col ≥900px ══ */
+  .main { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  @media (min-width: 560px) and (max-width: 899px) {
+    .main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .col-wire { grid-column: 1 / -1; }
+  }
+  @media (min-width: 900px) {
+    .main { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 300px; }
+  }
+
+  section { min-width: 0; }
+  .sec-title {
+    font-size: 10px; color: var(--txt-faint);
+    border-bottom: 1px dashed var(--line);
+    padding-bottom: 3px; margin-bottom: 5px;
+    display: flex; justify-content: space-between; gap: 8px;
+  }
+  .sec-title em { font-style: normal; color: var(--amber-dim); }
+
+  /* ══ TREEMAP ══ */
+  #treemap {
+    position: relative; width: 100%;
+    height: clamp(240px, 46vw, 430px);
+    background: var(--bg-inset);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  @media (min-width: 900px) { #treemap { height: clamp(300px, 34vw, 460px); } }
+  .tm-group { position: absolute; }
+  .tm-group-label {
+    position: absolute; top: 0; left: 0; right: 0; height: 16px;
+    font-size: 10px; line-height: 16px; padding: 0 5px;
+    color: var(--amber); background: rgba(10,12,16,.88);
+    border-bottom: 1px solid var(--line-hi);
+    white-space: nowrap; overflow: hidden; z-index: 2;
+  }
+  .tm-cell {
+    position: absolute;
+    border: 1px solid var(--bg);
+    padding: 3px 4px; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .tm-name { font-size: 10px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tm-chg { font-size: 10px; color: rgba(255,255,255,.92); text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+  .tm-cap { font-size: 9px; color: rgba(255,255,255,.55); }
+  .no-data {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: var(--txt-faint); font-size: 11px;
+  }
+
+  /* ══ SECTOR MOMENTUM ASCII STRIPS ══ */
+  .strips { display: flex; flex-direction: column; gap: 4px; }
+  .strip {
+    display: grid; grid-template-columns: 92px 1fr 74px; gap: 8px; align-items: center;
+    border: 1px solid var(--line); background: var(--bg-panel);
+    padding: 4px 8px; font-size: 11px;
+  }
+  .strip .s-name { color: var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .strip .s-bar { font-size: 10px; color: var(--txt-faint); overflow: hidden; white-space: nowrap; }
+  .strip output {
+    font-size: 12px; font-weight: 700; text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .strip .s-sub { grid-column: 1 / -1; font-size: 9px; color: var(--txt-faint); }
+  .c-up { color: var(--up); } .c-down { color: var(--down); } .c-flat { color: var(--txt-dim); }
+
+  /* ══ LINE CHARTS ══ */
+  .chart-box {
+    border: 1px solid var(--line); background: var(--bg-inset);
+    padding: 4px 6px 2px;
+  }
+  .chart-legend {
+    display: flex; flex-wrap: wrap; gap: 4px 12px;
+    font-size: 9px; color: var(--txt-dim);
+    padding: 2px 2px 0;
+  }
+  .chart-legend .lg-i { display: inline-flex; align-items: center; gap: 4px; }
+  .chart-legend .lg-sw { width: 12px; height: 2px; display: inline-block; }
+  .chart-legend .lg-val { font-variant-numeric: tabular-nums; }
+  .chart-svg { display: block; width: 100%; height: 150px; }
+
+  /* ══ NEWS WIRE ══ */
+  .wire {
+    border: 1px solid var(--line); background: var(--bg-inset);
+    padding: 6px 8px; max-height: 420px; overflow-y: auto;
+    font-size: 10.5px;
+  }
+  .wire::-webkit-scrollbar { width: 6px; }
+  .wire::-webkit-scrollbar-thumb { background: var(--line-hi); }
+  .wire-item { padding: 4px 0; border-bottom: 1px dotted var(--line); }
+  .wire-item:last-of-type { border-bottom: none; }
+  .wire-head { display: flex; gap: 6px; }
+  .wire-date { color: var(--amber-dim); flex-shrink: 0; }
+  .wire-title { color: var(--txt); font-weight: 700; }
+  .wire-sum { color: var(--txt-faint); margin-top: 2px; padding-left: 66px; }
+  .wire-cursor { color: var(--amber); padding-top: 4px; }
+
+  /* ══ FOOTER ══ */
+  footer {
+    margin-top: 8px; padding-top: 5px;
+    border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 6px 14px;
+    font-size: 9px; color: var(--txt-faint);
+  }
+  .lg { display: inline-flex; align-items: center; gap: 4px; }
+  .sw { width: 9px; height: 9px; display: inline-block; border: 1px solid var(--bg); }
+
+  /* ══ COMPACT (<380px): 热力矩阵 + 动量条 + 时钟精简态 ══ */
+  @media (max-width: 379px), (max-height: 219px) {
+    body { padding: 8px; }
+    .tape, footer, .wire, .col-charts, .hdr-meta, .sec-title em { display: none; }
+    #treemap { height: 150px; }
+    .tm-cap { display: none; }
+    .strip { grid-template-columns: 76px 1fr 64px; padding: 3px 6px; }
+    .strip .s-sub { display: none; }
+    .ck-row { grid-template-columns: 14px 1fr 52px; }
+    .ck-hours, .ck-cd { display: none; }
+    .clock-head em { display: none; }
+  }
+  @media (min-width: 380px) and (max-width: 559px) {
+    #treemap { height: clamp(220px, 52vw, 340px); }
+    .wire { max-height: 260px; }
+    .ck-row { grid-template-columns: 14px 100px 48px 1fr; }
+    .ck-hours { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tape-inner { animation: none; }
+    .blink { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>TERMINAL LIVE · 全球市场实时监控</h1>
+  <div class="hdr-meta">
+    LAST SYNC: <b id="asof">--</b> · SRC: <b>WIND 万得</b> <span class="blink">▌</span>
+  </div>
+</header>
+
+<!-- MARKET CLOCK · 三市开闭市状态 -->
+<section class="clock" aria-labelledby="clk-h">
+  <div class="clock-head" id="clk-h">
+    <span>MARKET CLOCK · 三市时钟</span>
+    <em>Asia/Shanghai</em>
+    <span>BJT <b id="clock-now">--:--:--</b></span>
+  </div>
+  <div id="clock-rows"></div>
+</section>
+
+<div class="tape" aria-hidden="true"><div class="tape-inner" id="tape"></div></div>
+
+<div class="main">
+  <div class="col">
+    <section aria-labelledby="tm-h">
+      <div class="sec-title" id="tm-h"><span>HEAT MATRIX · 板块热力矩阵</span><em>面积=总市值 颜色=涨跌幅</em></div>
+      <div id="treemap" role="img" aria-label="AI、能源、金融三板块个股热力矩阵树图"></div>
+    </section>
+    <section aria-labelledby="sp-h">
+      <div class="sec-title" id="sp-h"><span>SECTOR MOMENTUM · 板块动量</span><em>市值加权</em></div>
+      <div class="strips" id="strips"></div>
+    </section>
+  </div>
+
+  <div class="col col-charts">
+    <section aria-labelledby="ap-h">
+      <div class="sec-title" id="ap-h"><span>AAPL · 苹果股价</span><em id="ap-meta">--</em></div>
+      <div class="chart-box">
+        <div class="chart-legend" id="ap-legend"></div>
+        <svg class="chart-svg" id="ap-chart" role="img" aria-label="Apple 收盘价折线图"></svg>
+      </div>
+    </section>
+    <section aria-labelledby="mt-h">
+      <div class="sec-title" id="mt-h"><span>METALS · 贵金属</span><em id="mt-meta">--</em></div>
+      <div class="chart-box">
+        <div class="chart-legend" id="mt-legend"></div>
+        <svg class="chart-svg" id="mt-chart" role="img" aria-label="贵金属价格折线图"></svg>
+      </div>
+    </section>
+  </div>
+
+  <div class="col col-wire">
+    <section aria-labelledby="nw-h">
+      <div class="sec-title" id="nw-h"><span>NEWS WIRE · 快讯流</span><em id="wire-count"></em></div>
+      <div class="wire" id="wire"></div>
+    </section>
+  </div>
+</div>
+
+<footer>
+  <span class="lg"><span class="sw" style="background:#ff4d4f"></span>上涨</span>
+  <span class="lg"><span class="sw" style="background:#26c281"></span>下跌</span>
+  <span class="lg"><span class="sw" style="background:#22252c"></span>平盘</span>
+  <span>样本: 每板块市值前 15 名个股 · 时钟未考虑节假日 · 仅供信息参考, 不构成投资建议</span>
+</footer>
+
+<script>
+"use strict";
+
+/* ════════ 数据注入点: 构建时快照将替换下行注释占位处 ════════ */
+const FALLBACK = {"asOf": "2026-07-28 16:27 (已收盘)", "sectors": [{"key": "AI", "label": "AI·人工智能", "avgChg": -5.63, "up": 2, "down": 13, "stocks": [{"code": "300750.SZ", "name": "宁德时代", "mcap": 18371.76, "chg": -2.28, "price": 390.86}, {"code": "601138.SH", "name": "工业富联", "mcap": 11525.45, "chg": -5.64, "price": 58.08}, {"code": "300308.SZ", "name": "中际旭创", "mcap": 10126.33, "chg": -15.69, "price": 908.0}, {"code": "002594.SZ", "name": "比亚迪", "mcap": 7937.81, "chg": 1.03, "price": 93.35}, {"code": "688256.SH", "name": "寒武纪", "mcap": 7087.14, "chg": -9.11, "price": 1128.0}, {"code": "688981.SH", "name": "中芯国际", "mcap": 7081.37, "chg": -4.92, "price": 136.7}, {"code": "688041.SH", "name": "海光信息", "mcap": 6933.04, "chg": -4.88, "price": 298.28}, {"code": "000333.SZ", "name": "美的集团", "mcap": 6497.84, "chg": 1.47, "price": 85.37}, {"code": "300502.SZ", "name": "新易盛", "mcap": 5673.23, "chg": -17.13, "price": 406.9}, {"code": "002371.SZ", "name": "北方华创", "mcap": 5188.68, "chg": -7.14, "price": 715.0}, {"code": "002475.SZ", "name": "立讯精密", "mcap": 4602.44, "chg": -4.44, "price": 60.1}, {"code": "603259.SH", "name": "药明康德", "mcap": 3735.13, "chg": -1.32, "price": 123.02}, {"code": "688012.SH", "name": "中微公司", "mcap": 3668.54, "chg": -4.19, "price": 383.0}, {"code": "600276.SH", "name": "恒瑞医药", "mcap": 3528.2, "chg": -0.58, "price": 53.29}, {"code": "002384.SZ", "name": "东山精密", "mcap": 3493.06, "chg": -10.0, "price": 190.71}]}, {"key": "EN", "label": "能源", "avgChg": 0.41, "up": 3, "down": 12, "stocks": [{"code": "601857.SH", "name": "中国石油", "mcap": 19771.84, "chg": 1.83, "price": 11.1}, {"code": "600938.SH", "name": "中国海油", "mcap": 9802.99, "chg": -0.73, "price": 31.32}, {"code": "601088.SH", "name": "中国神华", "mcap": 9575.54, "chg": 1.36, "price": 45.44}, {"code": "600028.SH", "name": "中国石化", "mcap": 5919.96, "chg": 0.58, "price": 5.18}, {"code": "601225.SH", "name": "陕西煤业", "mcap": 2365.58, "chg": -0.65, "price": 24.4}, {"code": "601898.SH", "name": "中煤能源", "mcap": 1636.66, "chg": -0.87, "price": 13.72}, {"code": "600188.SH", "name": "兖矿能源", "mcap": 1592.0, "chg": -0.85, "price": 19.8}, {"code": "002353.SZ", "name": "杰瑞股份", "mcap": 1391.62, "chg": -10.0, "price": 135.92}, {"code": "601808.SH", "name": "中海油服", "mcap": 465.99, "chg": -1.07, "price": 12.02}, {"code": "601699.SH", "name": "潞安环能", "mcap": 440.34, "chg": -2.65, "price": 14.72}, {"code": "600985.SH", "name": "淮北矿业", "mcap": 391.33, "chg": -2.81, "price": 14.53}, {"code": "600968.SH", "name": "海油发展", "mcap": 378.14, "chg": -1.06, "price": 3.72}, {"code": "000983.SZ", "name": "山西焦煤", "mcap": 357.09, "chg": -1.1, "price": 6.29}, {"code": "600256.SH", "name": "广汇能源", "mcap": 337.5, "chg": -2.58, "price": 5.28}, {"code": "600871.SH", "name": "石化油服", "mcap": 322.14, "chg": -0.46, "price": 2.16}]}, {"key": "FN", "label": "金融", "avgChg": 2.14, "up": 13, "down": 2, "stocks": [{"code": "601398.SH", "name": "工商银行", "mcap": 27021.86, "chg": 3.1, "price": 7.97}, {"code": "601288.SH", "name": "农业银行", "mcap": 23870.34, "chg": 3.57, "price": 6.96}, {"code": "601939.SH", "name": "建设银行", "mcap": 21268.59, "chg": 2.7, "price": 10.64}, {"code": "601988.SH", "name": "中国银行", "mcap": 18501.95, "chg": 1.67, "price": 6.1}, {"code": "601628.SH", "name": "中国人寿", "mcap": 10172.09, "chg": 1.18, "price": 40.2}, {"code": "600036.SH", "name": "招商银行", "mcap": 10145.93, "chg": 1.51, "price": 39.59}, {"code": "601318.SH", "name": "中国平安", "mcap": 9461.63, "chg": 1.48, "price": 54.2}, {"code": "601658.SH", "name": "邮储银行", "mcap": 6069.02, "chg": 2.16, "price": 5.2}, {"code": "601328.SH", "name": "交通银行", "mcap": 6068.05, "chg": 1.43, "price": 7.11}, {"code": "601998.SH", "name": "中信银行", "mcap": 4149.65, "chg": 0.78, "price": 7.77}, {"code": "600030.SH", "name": "中信证券", "mcap": 4045.83, "chg": -0.6, "price": 28.09}, {"code": "601166.SH", "name": "兴业银行", "mcap": 3936.29, "chg": 1.64, "price": 18.6}, {"code": "601211.SH", "name": "国泰海通", "mcap": 3129.74, "chg": 0.16, "price": 18.98}, {"code": "300059.SZ", "name": "东方财富", "mcap": 3072.67, "chg": -1.17, "price": 19.42}, {"code": "600000.SH", "name": "浦发银行", "mcap": 3060.81, "chg": 1.55, "price": 9.19}]}], "news": [{"title": "黄金、白银直线拉升！A股贵金属板块走强", "date": "2026-07-21", "summary": "7月21日，A股贵金属板块走强，截至10:40，位居板块涨幅榜第一位。个股方面，赤峰黄金涨超5%，山东国际、中金黄金涨超3%。\n消息面上，黄金、白银今日上午快速拉升。截至北京时间10:40，现货黄金涨近1%，报4036.37美元/盎司；现货白银涨超2.5%，报57.74美元/盎司。\n据芝加哥商品交易"}, {"title": "A股最强避风港现身！贵金属全线拉升，长牛逻辑已夯实", "date": "2026-05-26", "summary": "5月26日，A股贵金属板块上涨，招金黄金（000506.SZ）涨停，西部黄金（601069.SH）涨超7%，赤峰黄金（600988.SH）涨超5%，紫金矿业（601899.SH）、山东黄金（600547.SH）、兴业银锡（000426.SZ）、山金国际（000975.SZ）涨超4%。消息面上，全球央"}, {"title": "贵金属板块遭遇重挫！短期贵金属或延续偏弱震荡", "date": "2026-07-17", "summary": "市场方面，截至发稿，COMEX白银下跌1.47%，COMEX黄金下跌0.23%；国内贵金属和铂族金属板块集体大跌，沪银、钯、铂期货主力合约跌幅分别为3.83%、3.90%、3.39%，沪金主力合约跌幅为1.03%。与此同时，A股贵金属相关股票亦遭重挫，赤峰黄金跌8.67%，宝鼎科技、兴业银锡、招金黄"}, {"title": "国际贵金属收盘：国际贵金属期货普遍收涨，COMEX黄金期货涨1.30%", "date": "2026-07-03", "summary": "香港万得通讯社报道，当地时间2026年7月2日，国际贵金属期货普遍收涨，COMEX黄金期货涨1.30%报4135.50美元/盎司，COMEX白银期货涨1.54%报61.44美元/盎司。美联储加息预期降温叠加非农数据疲软，全球央行持续增持黄金，A股调整推升避险情绪，多重利好共同支撑贵金属价格走高。\n美"}, {"title": "A股三大指数涨跌互现 贵金属板块狂飙6%", "date": "2026-07-22", "summary": "今日A股贵金属板块大幅拉升。（记者章萝兰 摄）\n（香港文汇报记者章萝兰 上海报道）今日沪深三大指数涨跌互现，沪综指收涨0.07%，深成指、创业板指分别下探1.42%、3.23%，科创50指数、科创综指亦低收2.26%、2.25%。贵金属板块狂飙。\n截至收市，沪综指报3867.03点，涨2.66点，或"}, {"title": "A股低开，半导体、CPO概念股回调，贵金属反弹", "date": "2026-06-26", "summary": "中新经纬6月26日电 26日，A股三大股指集体低开，上证指数跌0.52%报4098.69点，深证成指跌0.81%报16211.41点，创业板指跌1.20%报4319.41点。\n盘面上，贵金属、风电设备板块领涨，半导体、通信设备股跌幅居前。\n来源：Wind\n贵金属多数走强，中金黄金、恒邦股份、山东黄金"}, {"title": "A股贵金属板块盘初拉升", "date": "2026-06-15", "summary": "每经AI快讯，6月15日，A股贵金属板块盘初拉升，赤峰黄金、晓程科技均涨超7%，紫金矿业、兴业银锡均涨超6%，湖南白银、中金黄金等跟涨。"}, {"title": "贵金属投资周报", "date": "2026-07-27", "summary": "主要影响因素分析如下：（1）上半周尽管美伊地缘冲突仍在持续，油价持续上涨，但贵金属市场对地缘、油价反映开始钝化，叠加近期全球科技股大幅下跌，资产虹吸效应减弱，贵金属避险属性边际回归，一度支撑贵金属价格反弹。同时，金银在上周技术面一度得到边际改善，资金情绪转暖，黄金ETF周度呈现一定幅度的净流入，也对"}, {"title": "A股市场主要指数震荡调整，贵金属板块大涨", "date": "2026-07-22", "summary": "7月22日，A股市场主要指数震荡调整。今日收盘，上证指数涨0.07%，深证成指跌1.42%，创业板指跌3.23%，科创综指跌2.25%。全市场成交额26686亿元。\n贵金属板块今日大涨，山金国际、招金黄金涨停，赤峰黄金、兴业银锡等涨幅居前。\n山金国际涨停，股价报22.52元/股，总市值624.37亿"}, {"title": "A股三大指数全线收涨 贵金属指数涨超5%", "date": "2026-07-14", "summary": "国泰海通证券研报指出，建议布局贵金属板块。美国6月非农就业超预期走弱，而核心CPI、核心PCE数据相对平稳，市场调低对美国经济走强的置信度。叠加沃什最新表态偏鸽，贵金属价格得到支撑。贵金属长期逻辑仍然坚实，长周期布局时点逐步到来。"}], "apple": {"code": "AAPL.O", "name": "Apple", "points": [{"d": "2026-04-28", "c": 270.461}, {"d": "2026-04-29", "c": 269.921}, {"d": "2026-04-30", "c": 271.1}, {"d": "2026-05-01", "c": 279.882}, {"d": "2026-05-04", "c": 276.575}, {"d": "2026-05-05", "c": 283.918}, {"d": "2026-05-06", "c": 287.245}, {"d": "2026-05-07", "c": 287.175}, {"d": "2026-05-08", "c": 293.05}, {"d": "2026-05-11", "c": 292.68}, {"d": "2026-05-12", "c": 294.8}, {"d": "2026-05-13", "c": 298.87}, {"d": "2026-05-14", "c": 298.21}, {"d": "2026-05-15", "c": 300.23}, {"d": "2026-05-18", "c": 297.84}, {"d": "2026-05-19", "c": 298.97}, {"d": "2026-05-20", "c": 302.25}, {"d": "2026-05-21", "c": 304.99}, {"d": "2026-05-22", "c": 308.82}, {"d": "2026-05-26", "c": 308.33}, {"d": "2026-05-27", "c": 310.85}, {"d": "2026-05-28", "c": 312.51}, {"d": "2026-05-29", "c": 312.06}, {"d": "2026-06-01", "c": 306.31}, {"d": "2026-06-02", "c": 315.2}, {"d": "2026-06-03", "c": 310.26}, {"d": "2026-06-04", "c": 311.23}, {"d": "2026-06-05", "c": 307.34}, {"d": "2026-06-08", "c": 301.54}, {"d": "2026-06-09", "c": 290.55}, {"d": "2026-06-10", "c": 291.58}, {"d": "2026-06-11", "c": 295.63}, {"d": "2026-06-12", "c": 291.13}, {"d": "2026-06-15", "c": 296.42}, {"d": "2026-06-16", "c": 299.24}, {"d": "2026-06-17", "c": 295.95}, {"d": "2026-06-18", "c": 298.01}, {"d": "2026-06-22", "c": 297.01}, {"d": "2026-06-23", "c": 294.3}, {"d": "2026-06-24", "c": 293.08}, {"d": "2026-06-25", "c": 275.15}, {"d": "2026-06-26", "c": 283.78}, {"d": "2026-06-29", "c": 281.74}, {"d": "2026-06-30", "c": 289.36}, {"d": "2026-07-01", "c": 294.38}, {"d": "2026-07-02", "c": 308.63}, {"d": "2026-07-06", "c": 312.66}, {"d": "2026-07-07", "c": 310.66}, {"d": "2026-07-08", "c": 313.39}, {"d": "2026-07-09", "c": 316.22}, {"d": "2026-07-10", "c": 315.32}, {"d": "2026-07-13", "c": 317.31}, {"d": "2026-07-14", "c": 314.86}, {"d": "2026-07-15", "c": 327.5}, {"d": "2026-07-16", "c": 333.26}, {"d": "2026-07-17", "c": 333.74}, {"d": "2026-07-20", "c": 326.59}, {"d": "2026-07-21", "c": 327.74}, {"d": "2026-07-22", "c": 325.89}, {"d": "2026-07-23", "c": 321.66}, {"d": "2026-07-24", "c": 333.02}, {"d": "2026-07-27", "c": 336.91}], "last": 336.91, "chg": 1.17}, "metals": [{"code": "518880.SH", "name": "黄金ETF", "points": [{"d": "2026-04-28", "c": 9.732}, {"d": "2026-04-29", "c": 9.637}, {"d": "2026-04-30", "c": 9.678}, {"d": "2026-05-06", "c": 9.791}, {"d": "2026-05-07", "c": 9.909}, {"d": "2026-05-08", "c": 9.88}, {"d": "2026-05-11", "c": 9.774}, {"d": "2026-05-12", "c": 9.806}, {"d": "2026-05-13", "c": 9.804}, {"d": "2026-05-14", "c": 9.795}, {"d": "2026-05-15", "c": 9.554}, {"d": "2026-05-18", "c": 9.513}, {"d": "2026-05-19", "c": 9.515}, {"d": "2026-05-20", "c": 9.367}, {"d": "2026-05-21", "c": 9.45}, {"d": "2026-05-22", "c": 9.461}, {"d": "2026-05-25", "c": 9.512}, {"d": "2026-05-26", "c": 9.454}, {"d": "2026-05-27", "c": 9.345}, {"d": "2026-05-28", "c": 9.132}, {"d": "2026-05-29", "c": 9.397}, {"d": "2026-06-01", "c": 9.344}, {"d": "2026-06-02", "c": 9.41}, {"d": "2026-06-03", "c": 9.281}, {"d": "2026-06-04", "c": 9.29}, {"d": "2026-06-05", "c": 9.252}, {"d": "2026-06-08", "c": 8.953}, {"d": "2026-06-09", "c": 9.005}, {"d": "2026-06-10", "c": 8.736}, {"d": "2026-06-11", "c": 8.506}, {"d": "2026-06-12", "c": 8.659}, {"d": "2026-06-15", "c": 8.928}, {"d": "2026-06-16", "c": 8.949}, {"d": "2026-06-17", "c": 8.957}, {"d": "2026-06-18", "c": 8.908}, {"d": "2026-06-22", "c": 8.716}, {"d": "2026-06-23", "c": 8.537}, {"d": "2026-06-24", "c": 8.515}, {"d": "2026-06-25", "c": 8.287}, {"d": "2026-06-26", "c": 8.39}, {"d": "2026-06-29", "c": 8.449}, {"d": "2026-06-30", "c": 8.378}, {"d": "2026-07-01", "c": 8.271}, {"d": "2026-07-02", "c": 8.475}, {"d": "2026-07-03", "c": 8.672}, {"d": "2026-07-06", "c": 8.631}, {"d": "2026-07-07", "c": 8.597}, {"d": "2026-07-08", "c": 8.589}, {"d": "2026-07-09", "c": 8.544}, {"d": "2026-07-10", "c": 8.541}, {"d": "2026-07-13", "c": 8.419}, {"d": "2026-07-14", "c": 8.373}, {"d": "2026-07-15", "c": 8.369}, {"d": "2026-07-16", "c": 8.363}, {"d": "2026-07-17", "c": 8.311}, {"d": "2026-07-20", "c": 8.318}, {"d": "2026-07-21", "c": 8.468}, {"d": "2026-07-22", "c": 8.56}, {"d": "2026-07-23", "c": 8.56}, {"d": "2026-07-24", "c": 8.385}, {"d": "2026-07-27", "c": 8.502}, {"d": "2026-07-28", "c": 8.4}], "last": 8.4, "chg": -1.2}, {"code": "161226.SZ", "name": "国投白银LOF", "points": [{"d": "2026-04-28", "c": 2.596}, {"d": "2026-04-29", "c": 2.619}, {"d": "2026-04-30", "c": 2.681}, {"d": "2026-05-06", "c": 2.729}, {"d": "2026-05-07", "c": 2.743}, {"d": "2026-05-08", "c": 2.74}, {"d": "2026-05-11", "c": 2.687}, {"d": "2026-05-12", "c": 2.759}, {"d": "2026-05-13", "c": 2.748}, {"d": "2026-05-14", "c": 2.7}, {"d": "2026-05-15", "c": 2.598}, {"d": "2026-05-18", "c": 2.518}, {"d": "2026-05-19", "c": 2.481}, {"d": "2026-05-20", "c": 2.436}, {"d": "2026-05-21", "c": 2.402}, {"d": "2026-05-22", "c": 2.439}, {"d": "2026-05-25", "c": 2.44}, {"d": "2026-05-26", "c": 2.396}, {"d": "2026-05-27", "c": 2.296}, {"d": "2026-05-28", "c": 2.218}, {"d": "2026-05-29", "c": 2.214}, {"d": "2026-06-01", "c": 2.175}, {"d": "2026-06-02", "c": 2.246}, {"d": "2026-06-03", "c": 2.187}, {"d": "2026-06-04", "c": 2.154}, {"d": "2026-06-05", "c": 2.111}, {"d": "2026-06-08", "c": 1.969}, {"d": "2026-06-09", "c": 1.978}, {"d": "2026-06-10", "c": 1.882}, {"d": "2026-06-11", "c": 1.835}, {"d": "2026-06-12", "c": 1.9}, {"d": "2026-06-15", "c": 2.078}, {"d": "2026-06-16", "c": 2.046}, {"d": "2026-06-17", "c": 2.025}, {"d": "2026-06-18", "c": 1.992}, {"d": "2026-06-22", "c": 1.989}, {"d": "2026-06-23", "c": 1.889}, {"d": "2026-06-24", "c": 1.873}, {"d": "2026-06-25", "c": 1.776}, {"d": "2026-06-26", "c": 1.742}, {"d": "2026-06-29", "c": 1.723}, {"d": "2026-06-30", "c": 1.725}, {"d": "2026-07-01", "c": 1.698}, {"d": "2026-07-02", "c": 1.792}, {"d": "2026-07-03", "c": 1.948}, {"d": "2026-07-06", "c": 1.979}, {"d": "2026-07-07", "c": 1.872}, {"d": "2026-07-08", "c": 1.886}, {"d": "2026-07-09", "c": 1.859}, {"d": "2026-07-10", "c": 1.871}, {"d": "2026-07-13", "c": 1.815}, {"d": "2026-07-14", "c": 1.855}, {"d": "2026-07-15", "c": 1.838}, {"d": "2026-07-16", "c": 1.817}, {"d": "2026-07-17", "c": 1.789}, {"d": "2026-07-20", "c": 1.802}, {"d": "2026-07-21", "c": 1.901}, {"d": "2026-07-22", "c": 1.902}, {"d": "2026-07-23", "c": 1.896}, {"d": "2026-07-24", "c": 1.824}, {"d": "2026-07-27", "c": 1.876}, {"d": "2026-07-28", "c": 1.841}], "last": 1.841, "chg": -1.87}]};
+
+let CURRENT = null;   // 最近一次 renderAll 收到的契约对象（resize 重绘用）
+
+/* ── 格式化 ── */
+const fmtChg = v => (v > 0 ? "+" : "") + Number(v).toFixed(2) + "%";
+const fmtCap = v => v >= 10000 ? (v / 10000).toFixed(2) + "万亿" : Math.round(v) + "亿";
+const fmtPx  = v => {
+  const n = Number(v);
+  if (!isFinite(n)) return "--";
+  return n >= 1000 ? n.toLocaleString("en-US", { maximumFractionDigits: 2 }) : String(Math.round(n * 100) / 100);
+};
+
+/* ── 色阶: A股惯例 红涨 / 绿跌, 饱和度随幅度加深 ── */
+function chgColor(chg) {
+  const c = Math.max(-6, Math.min(6, chg));
+  const t = Math.abs(c) / 6;                 // 0..1
+  if (Math.abs(chg) < 0.005) return "#22252c";
+  if (chg > 0) { // 红
+    const l = 14 + t * 34;                   // 14% -> 48%
+    return `hsl(358, 78%, ${l}%)`;
+  }
+  const l = 12 + t * 30;                     // 绿
+  return `hsl(152, 62%, ${l}%)`;
+}
+const lineColor = chg => (chg >= 0 ? "#ff4d4f" : "#26c281");
+
+/* ════════ MARKET CLOCK · 三市时钟（纯客户端, 北京时间） ════════ */
+/* 时段以「分钟」计, 美股跨零点用 >1440 表示次日 */
+const MARKETS = [
+  { key: "CN", name: "A股 SH/SZ",      hoursTxt: "09:30-11:30 13:00-15:00", sessions: [[570, 690], [780, 900]] },
+  { key: "HK", name: "港股 HKEX",      hoursTxt: "09:30-12:00 13:00-16:00", sessions: [[570, 720], [780, 960]] },
+  { key: "US", name: "美股 US(夏令时)", hoursTxt: "21:30-次日04:00",        sessions: [[1290, 1680]] }
+];
+
+function bjNow() {
+  const n = new Date();
+  const bj = new Date(n.getTime() + (n.getTimezoneOffset() + 480) * 60000);
+  return bj;
+}
+function pad2(n) { return String(n).padStart(2, "0"); }
+
+/* 某市场当前状态: { open, phase, cdLabel, cdSec } */
+function marketState(m, bj) {
+  const wd = bj.getDay();                    // 0=Sun .. 6=Sat
+  const t = bj.getHours() * 60 + bj.getMinutes() + bj.getSeconds() / 60;
+  const weekend = (wd === 0 || wd === 6);
+  const spans = m.sessions.map(([s, e]) => [s, e]); // e 可 >1440
+
+  if (!weekend) {
+    // 盘中?
+    for (const [s, e] of spans) {
+      const inSpan = (t >= s && t < e) || (e > 1440 && t + 1440 >= s && t + 1440 < e);
+      if (inSpan) {
+        const rem = (e > 1440 && t < s ? e - 1440 : e) - t;
+        return { open: true, phase: "盘中", cls: "open", cdLabel: "距收盘", cdSec: rem * 60 };
+      }
+    }
+    // 午休: 第一节已收、第二节未开
+    for (let i = 0; i < spans.length - 1; i++) {
+      if (t >= spans[i][1] && t < spans[i + 1][0]) {
+        return { open: false, phase: "午休", cls: "lunch", cdLabel: "距开市", cdSec: (spans[i + 1][0] - t) * 60 };
+      }
+    }
+    // 盘前
+    if (t < spans[0][0]) {
+      return { open: false, phase: "盘前", cls: "closed", cdLabel: "距开盘", cdSec: (spans[0][0] - t) * 60 };
+    }
+  }
+  // 已收盘 / 周末 → 距下一开盘日
+  let addDays = 1;
+  let d = (wd + 1) % 7;
+  while (d === 0 || d === 6) { addDays++; d = (d + 1) % 7; }
+  if (weekend) { addDays = 0; d = wd; while (d === 0 || d === 6) { addDays++; d = (d + 1) % 7; } }
+  const secs = ((addDays * 1440) - t + spans[0][0]) * 60;
+  return { open: false, phase: weekend ? "周末休市" : "已收盘", cls: "closed", cdLabel: "距开盘", cdSec: secs };
+}
+
+function fmtCountdown(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return pad2(h) + ":" + pad2(m) + ":" + pad2(s);
+}
+
+function tickClock() {
+  const bj = bjNow();
+  document.getElementById("clock-now").textContent =
+    pad2(bj.getHours()) + ":" + pad2(bj.getMinutes()) + ":" + pad2(bj.getSeconds());
+  const box = document.getElementById("clock-rows");
+  box.innerHTML = "";
+  MARKETS.forEach(m => {
+    const st = marketState(m, bj);
+    const row = document.createElement("div");
+    row.className = "ck-row";
+    row.innerHTML =
+      `<span class="ck-dot ${st.open ? "on" : "off"}" aria-hidden="true">${st.open ? "●" : "○"}</span>` +
+      `<span class="ck-name">${m.name}</span>` +
+      `<span class="ck-phase ${st.cls}">${st.phase}</span>` +
+      `<span class="ck-hours">${m.hoursTxt}</span>` +
+      `<span class="ck-cd">${st.cdLabel} <b>${fmtCountdown(st.cdSec)}</b></span>`;
+    box.appendChild(row);
+  });
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+/* ════════ 热力矩阵 · 二叉树布局 ════════ */
+function layoutBinary(items, x, y, w, h, out) {
+  if (!items.length) return;
+  if (items.length === 1) { out.push({ ...items[0], x, y, w, h }); return; }
+  const total = items.reduce((s, d) => s + d.area, 0);
+  let acc = 0, i = 0;
+  for (; i < items.length - 1; i++) { if (acc + items[i].area <= total / 2) acc += items[i].area; else break; }
+  if (i === 0 && items[0].area >= total / 2) { acc = items[0].area; i = 1; }
+  const a = items.slice(0, Math.max(1, i)), b = items.slice(Math.max(1, i));
+  const ratio = acc / total;
+  if (w >= h) { layoutBinary(a, x, y, w * ratio, h, out); layoutBinary(b, x + w * ratio, y, w * (1 - ratio), h, out); }
+  else { layoutBinary(a, x, y, w, h * ratio, out); layoutBinary(b, x, y + h * ratio, w, h * (1 - ratio), out); }
+}
+
+function renderTreemap(sectors) {
+  const el = document.getElementById("treemap");
+  el.innerHTML = "";
+  const W = el.clientWidth, H = el.clientHeight;
+  if (!W || !H) return;
+  if (!Array.isArray(sectors) || !sectors.length) {
+    const nd = document.createElement("div");
+    nd.className = "no-data";
+    nd.textContent = "AWAITING DATA · 等待快照注入";
+    el.appendChild(nd);
+    return;
+  }
+  const LABEL_H = 17;
+  const groups = sectors
+    .filter(s => s && Array.isArray(s.stocks) && s.stocks.length)
+    .map(s => ({ ...s, area: s.stocks.reduce((t, x) => t + (Number(x.mcap) || 0), 0) }))
+    .filter(s => s.area > 0);
+  if (!groups.length) {
+    const nd = document.createElement("div");
+    nd.className = "no-data";
+    nd.textContent = "AWAITING DATA · 等待快照注入";
+    el.appendChild(nd);
+    return;
+  }
+  const gRects = [];
+  layoutBinary(groups, 0, 0, W, H, gRects);
+  const frag = document.createDocumentFragment();
+  gRects.forEach(g => {
+    const gEl = document.createElement("div");
+    gEl.className = "tm-group";
+    gEl.style.cssText = `left:${g.x}px;top:${g.y}px;width:${g.w}px;height:${g.h}px`;
+    const lab = document.createElement("div");
+    lab.className = "tm-group-label";
+    lab.textContent = `${g.label || g.key} ${fmtChg(Number(g.avgChg) || 0)}`;
+    gEl.appendChild(lab);
+    const cells = [];
+    const inner = g.stocks.map(s => ({ ...s, area: Number(s.mcap) || 0 }));
+    layoutBinary(inner, 0, LABEL_H, g.w, g.h - LABEL_H, cells);
+    cells.forEach(c => {
+      const d = document.createElement("div");
+      d.className = "tm-cell";
+      d.style.cssText = `left:${c.x}px;top:${c.y}px;width:${Math.max(0, c.w)}px;height:${Math.max(0, c.h)}px;background:${chgColor(Number(c.chg) || 0)}`;
+      d.title = `${c.name} (${c.code}) ${fmtChg(Number(c.chg) || 0)} 市值${fmtCap(Number(c.mcap) || 0)}`;
+      if (c.w > 46 && c.h > 26) {
+        const n = document.createElement("div"); n.className = "tm-name"; n.textContent = c.name;
+        const v = document.createElement("div"); v.className = "tm-chg"; v.textContent = fmtChg(Number(c.chg) || 0);
+        d.appendChild(n); d.appendChild(v);
+        if (c.w > 80 && c.h > 52) { const m = document.createElement("div"); m.className = "tm-cap"; m.textContent = fmtCap(Number(c.mcap) || 0); d.appendChild(m); }
+      }
+      gEl.appendChild(d);
+    });
+    frag.appendChild(gEl);
+  });
+  el.appendChild(frag);
+}
+
+/* ════════ 板块动量 ASCII 条 ════════ */
+function asciiBar(v) {
+  const n = Math.round(Math.max(-6, Math.min(6, v)));
+  const cells = 12, mid = cells / 2;
+  let s = "";
+  for (let i = 0; i < cells; i++) {
+    const pos = i - mid; // -6..5
+    if (n > 0 && pos >= 0 && pos < n) s += "█";
+    else if (n < 0 && pos < 0 && pos >= n) s += "█";
+    else if (i === mid) s += "│";
+    else s += "·";
+  }
+  return s;
+}
+function renderStrips(sectors) {
+  const box = document.getElementById("strips");
+  box.innerHTML = "";
+  if (!Array.isArray(sectors) || !sectors.length) {
+    box.innerHTML = `<div class="strip"><span class="s-name">--</span><span class="s-bar c-flat">············</span><output class="c-flat">--</output></div>`;
+    return;
+  }
+  sectors.forEach(s => {
+    const avg = Number(s.avgChg) || 0;
+    const cls = avg > 0 ? "c-up" : avg < 0 ? "c-down" : "c-flat";
+    const div = document.createElement("div");
+    div.className = "strip";
+    div.innerHTML =
+      `<span class="s-name"></span>` +
+      `<span class="s-bar ${cls}" aria-hidden="true">${asciiBar(avg)}</span>` +
+      `<output class="${cls}" aria-label="市值加权涨跌幅">${fmtChg(avg)}</output>` +
+      `<span class="s-sub">涨 ${s.up ?? "--"} · 跌 ${s.down ?? "--"} · 龙头 ${s.stocks && s.stocks[0] ? s.stocks[0].name : "--"}</span>`;
+    div.querySelector(".s-name").textContent = s.label || s.key || "--";
+    box.appendChild(div);
+  });
+}
+
+/* ════════ 内联 SVG 折线图 ════════ */
+const SVG_NS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs) {
+  const e = document.createElementNS(SVG_NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+
+/* series: [{name, color, points:[{d,c}]}] —— 手绘网格 + 折线 + 末值标注 */
+function drawLineChart(svg, legendEl, series) {
+  svg.innerHTML = "";
+  legendEl.innerHTML = "";
+  const W = svg.clientWidth || 300, H = svg.clientHeight || 150;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+  const valid = (series || []).filter(s => s && Array.isArray(s.points) && s.points.length >= 2);
+  if (!valid.length) {
+    const t = svgEl("text", { x: W / 2, y: H / 2, "text-anchor": "middle", "font-size": 10, fill: "#4d5361" });
+    t.textContent = "NO DATA · 等待数据";
+    svg.appendChild(t);
+    return;
+  }
+
+  /* 图例 */
+  valid.forEach(s => {
+    const last = s.points[s.points.length - 1];
+    const item = document.createElement("span");
+    item.className = "lg-i";
+    item.innerHTML = `<span class="lg-sw" style="background:${s.color}"></span>`;
+    const nm = document.createElement("span"); nm.textContent = s.name + " ";
+    const vl = document.createElement("span"); vl.className = "lg-val";
+    vl.style.color = s.color; vl.textContent = fmtPx(last.c);
+    item.appendChild(nm); item.appendChild(vl);
+    legendEl.appendChild(item);
+  });
+
+  /* 比例尺 */
+  let mn = Infinity, mx = -Infinity, nMax = 0;
+  valid.forEach(s => {
+    nMax = Math.max(nMax, s.points.length);
+    s.points.forEach(p => {
+      const v = Number(p.c);
+      if (isFinite(v)) { mn = Math.min(mn, v); mx = Math.max(mx, v); }
+    });
+  });
+  if (!isFinite(mn) || !isFinite(mx)) return;
+  if (mx - mn < 1e-9) { mn -= 1; mx += 1; }
+  const pad = (mx - mn) * 0.12;
+  mn -= pad; mx += pad;
+
+  const L = 6, R = 46, T = 8, B = 16;
+  const iw = W - L - R, ih = H - T - B;
+  const X = i => L + (i / Math.max(1, nMax - 1)) * iw;
+  const Y = v => T + (1 - (v - mn) / (mx - mn)) * ih;
+
+  /* 虚线网格 + 右侧刻度 */
+  for (let g = 0; g <= 3; g++) {
+    const v = mn + (mx - mn) * g / 3;
+    const y = Y(v);
+    svg.appendChild(svgEl("line", {
+      x1: L, y1: y, x2: L + iw, y2: y,
+      stroke: "#232833", "stroke-width": 1, "stroke-dasharray": "3 4"
+    }));
+    const lbl = svgEl("text", { x: W - 4, y: y + 3, "text-anchor": "end", "font-size": 8, fill: "#4d5361" });
+    lbl.textContent = fmtPx(v);
+    svg.appendChild(lbl);
+  }
+  /* x 轴日期: 首 / 中 / 尾 */
+  const ref = valid.reduce((a, b) => (a.points.length >= b.points.length ? a : b));
+  [[0, "start"], [Math.floor((ref.points.length - 1) / 2), "middle"], [ref.points.length - 1, "end"]].forEach(([i, anchor]) => {
+    const p = ref.points[i];
+    if (!p) return;
+    const lbl = svgEl("text", { x: Math.min(Math.max(X(i), L + 14), L + iw - 14), y: H - 4, "text-anchor": anchor === "start" ? "start" : anchor === "end" ? "end" : "middle", "font-size": 8, fill: "#4d5361" });
+    lbl.textContent = String(p.d || "").slice(5);
+    svg.appendChild(lbl);
+  });
+
+  /* 各系列折线 + 末值标注 */
+  valid.forEach(s => {
+    const pts = s.points.map((p, i) => [X(i), Y(Number(p.c))]);
+    const pathStr = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    svg.appendChild(svgEl("path", { d: pathStr, fill: "none", stroke: s.color, "stroke-width": 1.6, "stroke-linejoin": "round" }));
+    const [lx, ly] = pts[pts.length - 1];
+    svg.appendChild(svgEl("circle", { cx: lx, cy: ly, r: 2.4, fill: s.color }));
+    const last = s.points[s.points.length - 1];
+    const tag = svgEl("text", { x: Math.min(lx + 4, W - 44), y: Math.max(ly - 4, 9), "font-size": 9, fill: s.color, "font-weight": "bold" });
+    tag.textContent = fmtPx(last.c);
+    svg.appendChild(tag);
+  });
+}
+
+function renderApple(apple) {
+  const meta = document.getElementById("ap-meta");
+  if (!apple || !Array.isArray(apple.points) || apple.points.length < 2) {
+    meta.textContent = "--";
+    drawLineChart(document.getElementById("ap-chart"), document.getElementById("ap-legend"), []);
+    return;
+  }
+  const chg = Number(apple.chg) || 0;
+  meta.textContent = `${apple.code || "AAPL.O"} ${fmtPx(apple.last)} ${fmtChg(chg)}`;
+  drawLineChart(
+    document.getElementById("ap-chart"),
+    document.getElementById("ap-legend"),
+    [{ name: apple.name || "Apple", color: lineColor(chg), points: apple.points }]
+  );
+}
+
+function renderMetals(metals) {
+  const meta = document.getElementById("mt-meta");
+  const arr = (Array.isArray(metals) ? metals : [])
+    .filter(m => m && Array.isArray(m.points) && m.points.length >= 2)
+    .slice(0, 2);
+  if (!arr.length) {
+    meta.textContent = "--";
+    drawLineChart(document.getElementById("mt-chart"), document.getElementById("mt-legend"), []);
+    return;
+  }
+  meta.textContent = arr.map(m => `${m.code || ""} ${fmtChg(Number(m.chg) || 0)}`).join(" · ");
+  drawLineChart(
+    document.getElementById("mt-chart"),
+    document.getElementById("mt-legend"),
+    arr.map(m => ({ name: m.name || m.code, color: lineColor(Number(m.chg) || 0), points: m.points }))
+  );
+}
+
+/* ════════ 快讯流 ════════ */
+function renderWire(news) {
+  const box = document.getElementById("wire");
+  box.innerHTML = "";
+  const list = Array.isArray(news) ? news : [];
+  if (!list.length) {
+    const it = document.createElement("div");
+    it.className = "wire-item";
+    it.innerHTML = `<div class="wire-head"><span class="wire-date">[--]</span><span class="wire-title" style="color:var(--txt-faint)">等待快讯数据注入…</span></div>`;
+    box.appendChild(it);
+  }
+  list.forEach(n => {
+    const it = document.createElement("div");
+    it.className = "wire-item";
+    const head = document.createElement("div");
+    head.className = "wire-head";
+    const d = document.createElement("span"); d.className = "wire-date";
+    d.textContent = "[" + String(n.date || "--").slice(5) + "]";
+    const t = document.createElement("span"); t.className = "wire-title"; t.textContent = n.title || "";
+    head.appendChild(d); head.appendChild(t);
+    it.appendChild(head);
+    if (n.summary) { const s = document.createElement("p"); s.className = "wire-sum"; s.textContent = n.summary; it.appendChild(s); }
+    box.appendChild(it);
+  });
+  const cur = document.createElement("div");
+  cur.className = "wire-cursor";
+  cur.innerHTML = "&gt; EOF <span class='blink'>▌</span>";
+  box.appendChild(cur);
+  document.getElementById("wire-count").textContent = list.length + " 条";
+}
+
+/* ════════ 滚动磁带 ════════ */
+function renderTape(data) {
+  const parts = [];
+  const d = data || {};
+  (Array.isArray(d.sectors) ? d.sectors : []).forEach(s => {
+    const avg = Number(s.avgChg) || 0;
+    parts.push(`<span>${s.label || s.key} <b class="${avg >= 0 ? "c-up" : "c-down"}">${fmtChg(avg)}</b></span>`);
+    const stocks = Array.isArray(s.stocks) ? s.stocks : [];
+    const top = stocks[0], hot = [...stocks].sort((a, b) => (Number(b.chg) || 0) - (Number(a.chg) || 0))[0];
+    if (top) parts.push(`<span>${s.label || s.key}权重·${top.name} <b class="${(Number(top.chg) || 0) >= 0 ? "c-up" : "c-down"}">${fmtChg(Number(top.chg) || 0)}</b></span>`);
+    if (hot) parts.push(`<span>${s.label || s.key}领涨·${hot.name} <b class="c-up">${fmtChg(Number(hot.chg) || 0)}</b></span>`);
+  });
+  if (d.apple && d.apple.points && d.apple.points.length) {
+    const chg = Number(d.apple.chg) || 0;
+    parts.push(`<span>AAPL <b class="${chg >= 0 ? "c-up" : "c-down"}">${fmtPx(d.apple.last)} ${fmtChg(chg)}</b></span>`);
+  }
+  (Array.isArray(d.metals) ? d.metals : []).forEach(m => {
+    const chg = Number(m.chg) || 0;
+    parts.push(`<span>${m.name || m.code} <b class="${chg >= 0 ? "c-up" : "c-down"}">${fmtPx(m.last)} ${fmtChg(chg)}</b></span>`);
+  });
+  if (!parts.length) parts.push("<span>AWAITING DATA · WIND 万得</span>");
+  const html = parts.join("") + "<span>░░░</span>";
+  document.getElementById("tape").innerHTML = html + html; // 无缝循环
+}
+
+/* ════════ 主渲染入口: 接收统一数据契约 ════════ */
+function renderAll(data) {
+  CURRENT = data && typeof data === "object" ? data : null;
+  document.getElementById("asof").textContent =
+    (CURRENT && CURRENT.asOf) ? String(CURRENT.asOf) : "NO SNAPSHOT · 等待注入";
+  renderTreemap(CURRENT && CURRENT.sectors);
+  renderStrips(CURRENT && CURRENT.sectors);
+  renderWire(CURRENT && CURRENT.news);
+  renderTape(CURRENT);
+  renderApple(CURRENT && CURRENT.apple);
+  renderMetals(CURRENT && CURRENT.metals);
+}
+
+/* ── 启动: DaimonWidget 数据槽优先, 否则用内嵌 FALLBACK 快照 ── */
+function boot() {
+  const live = window.DaimonWidget && window.DaimonWidget.data && window.DaimonWidget.data.main;
+  renderAll(live ?? FALLBACK);
+}
+boot();
+
+if (window.DaimonWidget && typeof window.DaimonWidget.onDataChange === "function") {
+  window.DaimonWidget.onDataChange(d => renderAll(d && d.main));
+}
+
+/* ── resize 重绘（热力矩阵 + 两张折线图） ── */
+let rsz;
+function rerender() { renderAll(CURRENT); }
+if (typeof ResizeObserver !== "undefined") {
+  new ResizeObserver(() => { clearTimeout(rsz); rsz = setTimeout(rerender, 120); })
+    .observe(document.getElementById("treemap"));
+  new ResizeObserver(() => { clearTimeout(rsz); rsz = setTimeout(rerender, 120); })
+    .observe(document.getElementById("ap-chart"));
+} else {
+  window.addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(rerender, 120); });
+}
+</script>
+</body>
+</html>
